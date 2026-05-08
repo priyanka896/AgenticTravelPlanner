@@ -17,8 +17,10 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # --- Database Initialization ---
+DB_PATH = os.environ.get("DB_PATH", "odyssey.db")
+
 def init_db():
-    conn = sqlite3.connect("odyssey.db")
+    conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     c.execute('''CREATE TABLE IF NOT EXISTS users 
                  (id TEXT PRIMARY KEY, email TEXT UNIQUE, password_hash TEXT, name TEXT, persona TEXT)''')
@@ -32,7 +34,7 @@ def init_db():
 init_db()
 
 def get_db():
-    conn = sqlite3.connect("odyssey.db")
+    conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
 
@@ -65,6 +67,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.get("/")
+async def root():
+    return {"service": "Odyssey.ai Trip Planner", "status": "running", "docs": "/docs"}
 
 # --- Pydantic Models ---
 class RegisterRequest(BaseModel):
